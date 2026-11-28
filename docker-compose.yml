@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-invoicezen}
+      POSTGRES_USER: ${POSTGRES_USER:-invoicezen}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-invoicezen}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-invoicezen}
+      DB_USERNAME: ${POSTGRES_USER:-invoicezen}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-invoicezen}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:3000,http://localhost:3002,http://127.0.0.1:5173,http://127.0.0.1:3000,http://127.0.0.1:3002}
+      USERHUB_BASE_URL: ${USERHUB_BASE_URL:-http://host.docker.internal:8085}
+      USERHUB_JWK_SET_URI: ${USERHUB_JWK_SET_URI:-http://host.docker.internal:8085/.well-known/jwks.json}
+      USERHUB_CLIENT_ID: ${USERHUB_CLIENT_ID:-invoicezen-service}
+      USERHUB_CLIENT_SECRET: ${USERHUB_CLIENT_SECRET:?Set USERHUB_CLIENT_SECRET in your local .env file}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - backend
+volumes:
+  postgres_data:

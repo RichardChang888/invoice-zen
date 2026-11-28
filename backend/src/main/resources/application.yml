@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: invoicezen
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/invoicezen}
+    username: ${DB_USERNAME:invoicezen}
+    password: ${DB_PASSWORD:invoicezen}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+server:
+  error:
+    include-message: never
+invoicezen:
+  userhub:
+    base-url: ${USERHUB_BASE_URL:http://localhost:8085}
+    jwk-set-uri: ${USERHUB_JWK_SET_URI:http://localhost:8085/.well-known/jwks.json}
+    client-id: ${USERHUB_CLIENT_ID:invoicezen-service}
+    client-secret: ${USERHUB_CLIENT_SECRET:}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,http://localhost:3002,http://127.0.0.1:5173,http://127.0.0.1:3000,http://127.0.0.1:3002}
+  cookies:
+    secure: ${AUTH_COOKIE_SECURE:false}

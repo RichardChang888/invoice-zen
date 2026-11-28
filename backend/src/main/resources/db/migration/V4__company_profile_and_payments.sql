@@ -1,0 +1,14 @@
+alter table companies add column address varchar(500);
+alter table companies add column phone varchar(40);
+alter table companies add column website varchar(120);
+alter table companies add column bank_name varchar(120);
+alter table companies add column bank_account_name varchar(80);
+alter table companies add column bank_account_number varchar(80);
+alter table companies add column bank_branch_code varchar(30);
+alter table companies add column invoice_prefix varchar(10) not null default 'INV';
+alter table companies add column default_tax_rate numeric(5,2) not null default 15;
+alter table invoices add column amount_paid numeric(19,2) not null default 0;
+alter table invoices add column balance_due numeric(19,2) not null default 0;
+update invoices set balance_due=case when status='PAID' then 0 else total end,amount_paid=case when status='PAID' then total else 0 end;
+create table payments(id bigserial primary key,invoice_id bigint not null references invoices(id) on delete cascade,amount numeric(19,2) not null,payment_date date not null,method varchar(30) not null,reference varchar(120),created_at timestamptz not null default now());
+create index idx_payments_invoice on payments(invoice_id);
