@@ -44,6 +44,7 @@ public class WorkspaceLockFilter extends OncePerRequestFilter {
         || (path.equals("/api/profile/lock/verify") && request.getMethod().equals("POST"))
         || (path.equals("/api/profile/photo") && request.getMethod().equals("GET"))
         || path.equals("/api/auth/me")
+        || path.equals("/api/auth/session-settings")
         || path.equals("/api/auth/refresh")
         || path.equals("/api/auth/logout")
         || path.equals("/api/auth/csrf");

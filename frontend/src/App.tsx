@@ -1,3 +1,4 @@
+import IdleSession, { endIdleSession, startIdleSession } from "./IdleSession";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -186,22 +187,45 @@ export default function App() {
     window.addEventListener("invoicezen:unauthorized", reset);
     return () => window.removeEventListener("invoicezen:unauthorized", reset);
   }, []);
+  const resetSession = useCallback(() => {
+    authStore.clear();
+    window.history.replaceState({}, "", "/");
+    setPasswordChangeRequired(false);
+    setUser(null);
+  }, []);
+  const signingOut = useRef(false);
+  const logout = useCallback(async () => {
+    if (!user || signingOut.current) return;
+    signingOut.current = true;
+    try {
+      await api.logout();
+    } catch {
+      // Return to sign-in even if the server session has already expired.
+    } finally {
+      localStorage.removeItem(`invoicezen_workspace_locked_${user.id}`);
+      endIdleSession();
+      resetSession();
+      signingOut.current = false;
+    }
+  }, [user, resetSession]);
+
   if (checking)
     return <div className="loading full-screen">Opening your workspace…</div>;
-  if (!user) return <AuthPage onAuthenticated={(nextUser, required) => { window.history.replaceState({}, "", "/"); setUser(nextUser); setPasswordChangeRequired(required); }} />;
-  if (passwordChangeRequired) return <RequiredPasswordChange user={user} complete={() => { authStore.clear(); setPasswordChangeRequired(false); setUser(null); }} />;
+  if (!user) return <AuthPage onAuthenticated={(nextUser, required) => {
+    startIdleSession();
+    window.history.replaceState({}, "", "/");
+    setUser(nextUser);
+    setPasswordChangeRequired(required);
+  }} />;
+  if (passwordChangeRequired) return <>
+    <RequiredPasswordChange user={user} complete={() => { endIdleSession(); resetSession(); }} />
+    <IdleSession onSignOut={logout} onOtherTabSignOut={resetSession} />
+  </>;
   return (
-    <Workspace
-      user={user}
-      userChanged={setUser}
-      logout={async () => {
-        await api.logout().catch(() => {});
-        authStore.clear();
-        localStorage.removeItem(`invoicezen_workspace_locked_${user.id}`);
-        window.history.replaceState({}, "", "/");
-        setUser(null);
-      }}
-    />
+    <>
+      <Workspace user={user} userChanged={setUser} logout={logout} />
+      <IdleSession onSignOut={logout} onOtherTabSignOut={resetSession} />
+    </>
   );
 }
 function RequiredPasswordChange({ user, complete }: { user: User; complete: () => void }) {
@@ -849,7 +873,7 @@ function ClientList({
         )}
       </div>
       {!last&&<div className="lazy-load"><button className="secondary" disabled={loadingMore} onClick={more}>{loadingMore?"Loading…":"Load more clients"}</button></div>}
-      {pendingArchive&&<ConfirmDialog title={`Archive ${pendingArchive.name}?`} message="The client will be removed from active searches but all historical invoices will remain unchanged." confirmLabel="Archive client" busy={archiving} onCancel={()=>setPendingArchive(null)} onConfirm={archive}/>
+      {pendingArchive&&<ConfirmDialog title={`Archive ${pendingArchive.name}?`} message="The client will be removed from active searches but all historical invoices will remain unchanged." confirmLabel="Archive client" busy={archiving} onCancel={()=>setPendingArchive(null)} onConfirm={archive}/>}
     </div>
   );
 }
@@ -2377,7 +2401,7 @@ function LogoManager({
         {company.logoPresent && <button className="danger-text" onClick={() => setConfirmRemove(true)}>Remove logo</button>}
       </div>
     </div></div>}
-    {confirmRemove && <ConfirmDialog title="Remove company logo?" message="Your logo will be removed from invoice previews and prints. Your company initials will be used instead." confirmLabel="Remove logo" busy={removing} onCancel={() => setConfirmRemove(false)} onConfirm={async()=>{try{setRemoving(true);await api.removeCompanyLogo();setUrl("");changed({...company,logoPresent:false});setMessage("Logo removed. Your initials will be used instead.");setConfirmRemove(false)}catch(error){setMessage(error instanceof Error?error.message:"Could not remove logo")}finally{setRemoving(false)}}}/>
+    {confirmRemove && <ConfirmDialog title="Remove company logo?" message="Your logo will be removed from invoice previews and prints. Your company initials will be used instead." confirmLabel="Remove logo" busy={removing} onCancel={() => setConfirmRemove(false)} onConfirm={async()=>{try{setRemoving(true);await api.removeCompanyLogo();setUrl("");changed({...company,logoPresent:false});setMessage("Logo removed. Your initials will be used instead.");setConfirmRemove(false)}catch(error){setMessage(error instanceof Error?error.message:"Could not remove logo")}finally{setRemoving(false)}}}/>}
     {source&&<div className="modal crop-modal"><div className="sheet crop-sheet"><div className="sheet-head"><div><span className="eyebrow">POSITION YOUR LOGO</span><h2>Crop and preview</h2></div><button className="icon-btn"onClick={()=>setSource("")}><X/></button></div><div className={`crop-stage ${shape.toLowerCase()}`}><Cropper image={source}crop={crop}zoom={zoom}aspect={1}cropShape={shape==='ROUND'?'round':'rect'}showGrid={shape==='SQUARE'}onCropChange={setCrop}onZoomChange={setZoom}onCropComplete={(_,area)=>setPixels(area)}/></div><div className="crop-controls"><label>Zoom<input type="range"min="1"max="3"step=".05"value={zoom}onChange={e=>setZoom(Number(e.target.value))}/></label><div className="shape-choice"><button className={shape==='SQUARE'?'active':''}onClick={()=>setShape('SQUARE')}><span className="shape-square"/>Square</button><button className={shape==='ROUND'?'active':''}onClick={()=>setShape('ROUND')}><span className="shape-round"/>Round</button></div></div><div className="crop-preview-row"><span>It will appear like this:</span><div className={`crop-mini ${shape.toLowerCase()}`}><img src={source}/></div></div><div className="sheet-actions"><button className="secondary"onClick={()=>setSource("")}>Cancel</button><button className="primary"onClick={upload}>Use this logo</button></div></div></div>}
     </>
   );

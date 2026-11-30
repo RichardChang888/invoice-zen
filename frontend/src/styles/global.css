@@ -372,3 +372,9 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
   .empty{padding:42px var(--iz-space-4)}
   .status{white-space:nowrap}
 }
+
+.idle-session-dialog { width: min(440px, calc(100% - 28px)); margin: auto; border: 1px solid var(--iz-color-border); border-radius: var(--iz-radius-lg); color: var(--iz-color-ink); text-align: center; }
+.idle-session-dialog::backdrop { background: #0d1c17aa; }
+.idle-session-icon { width: 24px; height: 24px; margin-bottom: 8px; color: var(--iz-color-primary); }
+.idle-session-countdown { margin: 12px 0; font: 700 24px Manrope, sans-serif; font-variant-numeric: tabular-nums; }
+.idle-session-dialog .sheet-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
