@@ -269,6 +269,7 @@ function Workspace({ user, userChanged, logout }: { user: User; userChanged: (us
     [profilePhotoUrl, setProfilePhotoUrl] = useState(""),
     [showScrollTop, setShowScrollTop] = useState(false);
   const mainScrollRef = useRef<HTMLElement>(null);
+  const accountMenuRef = useRef<HTMLDetailsElement>(null);
   const closeTransientViews = useCallback(() => {
     setNewInvoice(false);
     setNewClient(false);
@@ -364,9 +365,11 @@ function Workspace({ user, userChanged, logout }: { user: User; userChanged: (us
   if (locked) {
     return <LockedWorkspace user={user} photoUrl={profilePhotoUrl} unlock={() => { localStorage.removeItem(lockKey); setLocked(false); }} logout={logout} />;
   }
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
   const title =
     view === "home"
-      ? `Good ${new Date().getHours() < 12 ? "morning" : "afternoon"}, ${user.fullName.split(" ")[0]}.`
+      ? `${greeting}, ${user.fullName.split(" ")[0]}.`
       : view === "settings"
         ? "Business settings"
         : view === "profile"
@@ -439,9 +442,33 @@ function Workspace({ user, userChanged, logout }: { user: User; userChanged: (us
             </p>
             <h1>{title}</h1>
           </div>
-          <button className="mobile-profile-button" onClick={() => navigate("profile")} aria-label="Open profile settings">
-            <UserAvatar user={user} photoUrl={profilePhotoUrl} />
-          </button>
+          <details
+            className="mobile-account"
+            ref={accountMenuRef}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && accountMenuRef.current) {
+                accountMenuRef.current.open = false;
+                accountMenuRef.current.querySelector<HTMLElement>("summary")?.focus();
+              }
+            }}
+          >
+            <summary className="mobile-profile-button" aria-label="Account menu">
+              <UserAvatar user={user} photoUrl={profilePhotoUrl} />
+            </summary>
+            <div className="team-action-menu mobile-account-popover">
+              <strong>{user.fullName}</strong>
+              <button type="button" onClick={() => {
+                if (accountMenuRef.current) accountMenuRef.current.open = false;
+                navigate("profile");
+              }}>
+                <UserRound aria-hidden="true" /> Profile settings
+              </button>
+              <span aria-hidden="true" />
+              <button type="button" className="danger" onClick={logout}>
+                <LogOut aria-hidden="true" /> Sign out
+              </button>
+            </div>
+          </details>
           {view !== "settings" && view !== "profile" && view !== "invoices" && (
             <button className="primary new-invoice-cta" onClick={() => setNewInvoice(true)}>
               <Plus />

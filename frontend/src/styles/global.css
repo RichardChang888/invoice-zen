@@ -192,7 +192,7 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
 @media(prefers-reduced-motion:reduce){.auth-swap-panel,.auth-swap-overlay-wrap,.auth-swap-overlay,.auth-overlay-panel{transition-duration:.01ms!important}}
 
 /* Mobile application shell. Desktop layout remains unchanged above 700px. */
-.mobile-bottom-nav,.mobile-profile-button,.mobile-row-status{display:none}
+.mobile-bottom-nav,.mobile-account,.mobile-row-status{display:none}
 @media(max-width:700px){
   body{background:#f3f5f2}
   .shell.redesigned{height:100%;min-height:0;display:block;background:#f3f5f2}
@@ -202,8 +202,14 @@ html,body,#root{height:100%;overflow:hidden;overscroll-behavior:none}
   .shell.redesigned>main>header .eyebrow{max-width:250px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px}
   .shell.redesigned>main>header h1{font-size:21px;line-height:1.15}
   .shell.redesigned>main>header>.new-invoice-cta{display:none}
-  .mobile-profile-button{display:grid;place-items:center;width:42px;height:42px;margin-left:auto;padding:0;border:1px solid #dbe3de;border-radius:50%;background:#fff;box-shadow:0 4px 14px #17382a12}
+  .mobile-account{display:block;position:relative;flex:0 0 auto;margin-left:auto}
+  .mobile-account summary::-webkit-details-marker{display:none}
+  .mobile-account summary{list-style:none;cursor:pointer}
+  .mobile-profile-button{display:grid;place-items:center;width:42px;height:42px;margin-left:0;padding:0;border:1px solid #dbe3de;border-radius:50%;background:#fff;box-shadow:0 4px 14px #17382a12}
   .mobile-profile-button .user-avatar{width:36px;height:36px}
+  .team-action-menu.mobile-account-popover{position:absolute;z-index:70;inset:calc(100% + 8px) 0 auto auto;left:auto;bottom:auto;width:min(200px,80vw);padding:6px;border:1px solid #dfe5e1;border-radius:11px;background:#fff;box-shadow:0 14px 38px #18352a2e}
+  .mobile-account-popover>strong{padding:7px 10px 3px;color:#26352e;font-size:12px;overflow-wrap:anywhere}
+  .mobile-account-popover>button{min-height:44px;font-size:12px}
   .mobile-bottom-nav{position:fixed;z-index:50;left:10px;right:10px;bottom:8px;height:72px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border:1px solid #dbe3de;border-radius:20px;background:#ffffffF2;box-shadow:0 14px 38px #142c2240;backdrop-filter:blur(18px);display:grid;grid-template-columns:repeat(5,1fr);align-items:end}
   .mobile-bottom-nav button{min-width:0;height:54px;padding:5px 2px;border:0;border-radius:13px;background:transparent;color:#7b8982;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:9px;font-weight:700}
   .mobile-bottom-nav button svg{width:19px;height:19px}
